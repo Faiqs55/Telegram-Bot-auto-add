@@ -1,0 +1,23 @@
+{
+  "name": "telegram-bot",
+  "version": "1.0.0",
+  "description": "Add Telegram users to groups using MTProto API",
+  "main": "addUserToGroup.js",
+  "scripts": {
+    "start": "node addUserToGroup.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "telegram",
+    "bot",
+    "automation"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "telegram": "^2.25.15",
+    "input": "^1.0.1",
+    "dotenv": "^16.4.5"
+  }
+}
