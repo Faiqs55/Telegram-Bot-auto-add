@@ -15,7 +15,7 @@ const stringSession = new StringSession('');
  * Initialize and authenticate the Telegram client
  */
 async function initializeClient() {
-  console.log('🚀 Initializing Telegram client...\n');
+  console.log('Initializing Telegram client...\n');
   
   const client = new TelegramClient(stringSession, apiId, apiHash, {
     connectionRetries: 5,
@@ -25,15 +25,15 @@ async function initializeClient() {
     phoneNumber: async () => phoneNumber,
     password: async () => await input.text('Please enter your 2FA password (if enabled): '),
     phoneCode: async () => await input.text('Please enter the code you received: '),
-    onError: (err) => console.error('❌ Error:', err),
+    onError: (err) => console.error('Error:', err),
   });
 
-  console.log('✅ Successfully connected to Telegram!\n');
+  console.log('Successfully connected to Telegram!\n');
   
   // Save session for future use
   const session = client.session.save();
   if (session) {
-    console.log('💾 Session string (save this for future use):');
+    console.log('Session string (save this for future use):');
     console.log(session);
     console.log('\n');
   }
@@ -58,12 +58,12 @@ async function getGroups(client) {
  * Display available groups and let user select one
  */
 async function selectGroup(client) {
-  console.log('📋 Fetching your groups...\n');
+  console.log('Fetching your groups...\n');
   
   const groups = await getGroups(client);
   
   if (groups.length === 0) {
-    console.log('❌ No groups found. Make sure you are a member of at least one group.');
+    console.log('No groups found. Make sure you are a member of at least one group.');
     return null;
   }
 
@@ -77,7 +77,7 @@ async function selectGroup(client) {
   const selectedIndex = parseInt(selection) - 1;
 
   if (selectedIndex < 0 || selectedIndex >= groups.length) {
-    console.log('❌ Invalid selection.');
+    console.log('Invalid selection.');
     return null;
   }
 
@@ -89,14 +89,14 @@ async function selectGroup(client) {
  */
 async function addUserToGroup(client, group, userIdentifier) {
   try {
-    console.log(`\n🔄 Adding user "${userIdentifier}" to group "${group.title}"...\n`);
+    console.log(`\nAdding user "${userIdentifier}" to group "${group.title}"...\n`);
 
     // Resolve the user
     let user;
     try {
       user = await client.getEntity(userIdentifier);
     } catch (error) {
-      console.log('❌ Could not find user. Make sure the username or phone number is correct.');
+      console.log('Could not find user. Make sure the username or phone number is correct.');
       console.log('   - For username: use format "@username" or "username"');
       console.log('   - For phone: use format "+1234567890"');
       return false;
@@ -110,11 +110,11 @@ async function addUserToGroup(client, group, userIdentifier) {
       })
     );
 
-    console.log(`✅ Successfully added ${user.firstName || userIdentifier} to ${group.title}!`);
+    console.log(`Successfully added ${user.firstName || userIdentifier} to ${group.title}!`);
     return true;
 
   } catch (error) {
-    console.error('❌ Error adding user to group:');
+    console.error('Error adding user to group:');
     
     if (error.message.includes('USER_PRIVACY_RESTRICTED')) {
       console.log('   → User privacy settings prevent them from being added to groups.');
@@ -147,7 +147,7 @@ async function main() {
 
   // Validate environment variables
   if (!apiId || !apiHash || !phoneNumber) {
-    console.error('❌ Missing credentials! Please create a .env file with:');
+    console.error('Missing credentials! Please create a .env file with:');
     console.error('   - API_ID');
     console.error('   - API_HASH');
     console.error('   - PHONE_NUMBER');
@@ -173,7 +173,7 @@ async function main() {
     const userIdentifier = await input.text('Username (e.g., @username) or phone number (e.g., +1234567890): ');
 
     if (!userIdentifier.trim()) {
-      console.log('❌ User identifier cannot be empty.');
+      console.log('User identifier cannot be empty.');
       await client.disconnect();
       return;
     }
@@ -191,11 +191,11 @@ async function main() {
     }
 
   } catch (error) {
-    console.error('\n❌ An error occurred:', error.message);
+    console.error('\nAn error occurred:', error.message);
   } finally {
     if (client) {
       await client.disconnect();
-      console.log('\n👋 Disconnected from Telegram.');
+      console.log('\nDisconnected from Telegram.');
     }
   }
 }
