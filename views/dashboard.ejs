@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Telegram Group Adder</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <div class="container dashboard-container">
+        <h1>Dashboard</h1>
+        <div class="status-card" id="status-message">
+            Welcome, <%= user.username %>! Follow the steps below to start adding users.
+        </div>
+
+        <!-- Step 1: Connect Telegram -->
+        <div id="connect-section">
+            <h3>Step 1: Connect your Telegram</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                Status: <span id="connection-status">
+                    <%= user.telegram_session ? 'Connected' : 'Not Connected' %>
+                </span>
+            </p>
+            <button id="btn-send-code">Send Telegram Code</button>
+
+            <div id="verify-section" style="display:none; margin-top: 1.5rem;">
+                <label>Enter 5-digit Telegram Code</label>
+                <input type="text" id="verification-code" placeholder="12345">
+                <button id="btn-verify-code" style="margin-top: 0.5rem;">Verify Code</button>
+            </div>
+        </div>
+
+        <!-- Step 2: Add User -->
+        <div id="add-user-section" style="margin-top: 2rem; display: <%= user.telegram_session ? 'block' : 'none' %>;">
+            <hr style="border: 0; border-top: 1px solid var(--border); margin-bottom: 2rem;">
+            <h3>Step 2: Add User to Group</h3>
+            <div class="form-group" style="margin-top: 1rem;">
+                <label>Target User (Username e.g., @username)</label>
+                <input type="text" id="target-user" placeholder="@username">
+            </div>
+            <div class="form-group">
+                <label>Group Username or Link</label>
+                <input type="text" id="group-username" placeholder="@mygroup">
+            </div>
+            <button id="btn-add-user" style="background-color: #10b981;">Add User to Group</button>
+        </div>
+
+        <a href="/auth/logout" class="link">Logout</a>
+    </div>
+
+    <script>
+        let phoneCodeHash = '';
+
+        document.getElementById('btn-send-code').addEventListener('click', async () => {
+            const res = await fetch('/telegram/connect', { method: 'POST' });
+            const data = await res.json();
+            if (data.success) {
+                phoneCodeHash = data.phoneCodeHash;
+                document.getElementById('verify-section').style.display = 'block';
+                alert('Code sent to your Telegram!');
+            } else {
+                alert('Error: ' + data.error);
+            }
+        });
+
+        document.getElementById('btn-verify-code').addEventListener('click', async () => {
+            const code = document.getElementById('verification-code').value;
+            const res = await fetch('/telegram/verify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code, phoneCodeHash })
+            });
+            const data = await res.json();
+            if (data.success) {
+                document.getElementById('add-user-section').style.display = 'block';
+                document.getElementById('connection-status').innerText = 'Connected';
+                document.getElementById('verify-section').style.display = 'none';
+                alert('Telegram connected successfully!');
+            } else {
+                alert('Error: ' + data.error);
+            }
+        });
+
+        document.getElementById('btn-add-user').addEventListener('click', async () => {
+            const targetUser = document.getElementById('target-user').value;
+            const groupUsername = document.getElementById('group-username').value;
+            const res = await fetch('/telegram/add-user', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ targetUser, groupUsername })
+            });
+            const data = await res.json();
+            if (data.success) {
+                alert('User added successfully!');
+            } else {
+                alert('Error: ' + data.error);
+            }
+        });
+    </script>
+</body>
+
+</html>
